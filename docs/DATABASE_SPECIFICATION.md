@@ -1,12 +1,13 @@
 # Database Specification
 
-This is a logical specification. The initial Tenant entity and unique slug migration are implemented; remaining entities and constraints are planned work.
+This is a logical specification. Tenant, User, Invitation and AuthSession entities plus their initial additive migration are implemented; other entities and constraints are planned work.
 
 ## Entities
 
 - **Tenant:** id, unique normalized slug, name, status, timestamps.
-- **User:** id, tenant_id, identity fields, password hash, role (`SUPERADMIN`, `ADMIN`, `USER`), status, timestamps. Tenant-scoped identities are proposed by D-006; global Superadmin identity rules need confirmation.
-- **Invitation:** id, tenant_id, intended user identity, token hash, expiry, used_at, created_by, timestamps. Never store raw activation token.
+- **User:** id, tenant_id, email, optional phone, scrypt password salt/hash, role (`SUPERADMIN`, `ADMIN`, `USER`), active state. Tenant-scoped identities are approved by D-006.
+- **Invitation:** id, tenant_id, user_id, SHA-256 token hash, expiry, used_at. Never store raw activation token.
+- **AuthSession:** id, user_id, opaque token hash, expiry, revoked_at. Raw tokens are delivered only in an HttpOnly cookie and are not stored in the database.
 - **Service:** id, tenant_id, name, estimated_duration, active state, pricing fields (fixed pricing proposed by D-007), timestamps.
 - **OperatingHours / BlockedDate / Availability:** tenant-scoped schedule configuration and capacity; precise recurrence/slot model awaits D-009.
 - **Booking:** id, tenant_id, user_id, service_id, start/end, status, timestamps. Store enough immutable booking snapshot data if later service edits must not rewrite history; confirm exact fields.
@@ -21,6 +22,7 @@ This is a logical specification. The initial Tenant entity and unique slug migra
 - Persist booking and payment actor/timestamps for auditability.
 - Index tenant_id on every tenant-owned table and relevant lookup fields.
 - Activation token stored as a hash, single use, expiring, and tenant-bound.
+- Session tokens are stored as hashes, expire after 12 hours, and are revoked on logout or when an Admin deactivates the User.
 - Define deletion/retention policy before implementation; avoid cascading deletion of financial or booking history without an approved policy.
 
 ## Pending data decisions
