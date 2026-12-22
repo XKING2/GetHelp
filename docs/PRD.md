@@ -1,7 +1,7 @@
 # GetHelp Product Requirements Document
 
-**Version:** 0.2  
-**Status:** CEO product decisions D-PRD-001–004 confirmed; D-005–014 remain open proposals.  
+**Version:** 0.2
+**Status:** CEO product decisions D-PRD-001–004 confirmed; D-005–014 remain open proposals.
 **Scope:** MVP product behavior. This document is a specification, not authorization to implement or deploy.
 
 ## Product summary
