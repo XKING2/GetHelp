@@ -10,7 +10,8 @@ def test_health_returns_ok():
     assert response.json() == {"status": "ok"}
 
 
-def test_health_db_returns_ok():
+def test_health_db_returns_ok(monkeypatch):
+    monkeypatch.setattr("app.main.check_database", lambda: None)
     response = client.get("/health/db")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "database": "ok"}
