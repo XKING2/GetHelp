@@ -28,7 +28,7 @@ RESERVED_SLUGS = frozenset(
 def validate_tenant_slug(slug: str) -> str:
     """Return a canonical lowercase slug or raise ValueError."""
     canonical = slug.lower()
-    if canonical != slug or not SLUG_PATTERN.fullmatch(canonical):
+    if canonical != slug or not SLUG_PATTERN.fullmatch(canonical) or "--" in canonical:
         raise ValueError("slug must be lowercase alphanumeric words separated by hyphens")
     if canonical in RESERVED_SLUGS:
         raise ValueError("slug is reserved")
