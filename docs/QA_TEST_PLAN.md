@@ -18,6 +18,8 @@ Tests cover frontend flow, API authorization, database integrity and negative/co
 ## Automatic booking and scheduling
 
 - Available service/time within operating hours and capacity produces `CONFIRMED` automatically.
+- Public tenant pages expose active service details and fixed price; tenant Admin can create and update services within their tenant only.
+- Invalid service duration or negative price is rejected; inactive services are omitted from the public catalogue.
 - Outside-hours, blocked-date, inactive service, invalid duration, and full capacity requests are rejected with no booking record.
 - Parallel requests at capacity one produce exactly one confirmed booking; at capacity N they never produce more than N.
 - Failed transaction leaves no partial reservation; retry after conflict refreshes availability.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 type Tenant = { slug: string; name: string };
+type Service = { id: number; name: string; description: string | null; estimated_duration_minutes: number; price: string; currency: string };
 
 export default async function BusinessPage({
   params,
@@ -35,6 +36,13 @@ export default async function BusinessPage({
     );
   }
   const tenant = (await response.json()) as Tenant;
+  let services: Service[] = [];
+  try {
+    const catalog = await fetch(`${api}/api/public/tenants/${encodeURIComponent(slug)}/services`, { cache: "no-store" });
+    if (catalog.ok) services = (await catalog.json()) as Service[];
+  } catch {
+    services = [];
+  }
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-6 py-20">
@@ -48,8 +56,19 @@ export default async function BusinessPage({
         <Link className="rounded-lg border border-zinc-300 px-5 py-3 font-medium hover:bg-zinc-50" href={`/${tenant.slug}/admin/users`}>
           Admin user management
         </Link>
+        <Link className="rounded-lg border border-zinc-300 px-5 py-3 font-medium hover:bg-zinc-50" href={`/${tenant.slug}/admin/services`}>
+          Admin services
+        </Link>
       </div>
-      <p className="mt-auto pt-20 text-sm text-zinc-500">Business address and services will appear here as they are configured.</p>
+      <section className="mt-12">
+        <h2 className="text-xl font-semibold">Services</h2>
+        {services.length === 0 ? <p className="mt-3 text-sm text-zinc-500">This business has not published services yet.</p> : (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {services.map((service) => <li key={service.id} className="rounded-xl border border-zinc-200 p-5"><h3 className="font-semibold">{service.name}</h3>{service.description && <p className="mt-2 text-sm text-zinc-600">{service.description}</p>}<p className="mt-4 text-sm text-zinc-700">{service.estimated_duration_minutes} minutes · {service.currency} {service.price}</p></li>)}
+          </ul>
+        )}
+      </section>
+      <p className="mt-auto pt-20 text-sm text-zinc-500">Booking will be available after scheduling and availability rules are finalized.</p>
     </main>
   );
 }
