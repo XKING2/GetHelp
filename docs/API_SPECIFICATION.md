@@ -10,6 +10,7 @@ Endpoint names below are resource shapes, not frozen versioned contracts. Every 
 | User onboarding | `POST /api/tenant/{slug}/invitations` | Implemented: tenant Admin invites a User within own tenant |
 | Activation | `POST /api/activation` | Implemented: validate tenant-bound single-use token; user sets password |
 | Auth | `POST /api/auth/login` | Implemented: email/password; tenant slug for tenant users, omitted for Superadmin; sets an HttpOnly cookie |
+| Auth | `GET /api/auth/me` | Implemented: returns current email, role, and tenant slug only |
 | Auth | `POST /api/auth/logout` | Implemented: revoke current session and clear cookie |
 | Services | `GET/POST /api/tenant/{slug}/services` | Public-safe active listing; Admin-only mutations |
 | Availability | `GET /api/tenant/{slug}/availability` | Server-computed availability from schedule and capacity |

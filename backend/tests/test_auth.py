@@ -201,12 +201,16 @@ def test_superadmin_creates_tenant_and_admin_invitation(account_client) -> None:
 
 def test_superadmin_can_login_without_tenant_slug(account_client) -> None:
     client, _, _, _ = account_client
+    assert client.get("/api/auth/me").status_code == 401
     login = client.post(
         "/api/auth/login",
         json={"email": "root@gethelp.example", "password": "Superadmin-Password-123"},
     )
     assert login.status_code == 200
     assert "httponly" in login.headers["set-cookie"].lower()
+    identity = client.get("/api/auth/me")
+    assert identity.status_code == 200
+    assert identity.json() == {"email": "root@gethelp.example", "role": "SUPERADMIN", "tenant_slug": None}
 
 
 def test_login_session_cookie_can_be_revoked(account_client) -> None:
