@@ -1,10 +1,10 @@
 # API Specification
 
-Endpoint names below are proposed resource shapes, not frozen versioned contracts. Every route must enforce authentication where required, resolve tenant context server-side, and apply tenant membership checks.
+Endpoint names below are resource shapes, not frozen versioned contracts. Every route must enforce authentication where required, resolve tenant context server-side, and apply tenant membership checks. The public tenant lookup is implemented in the current foundation slice; account/auth endpoints remain upcoming work.
 
 | Area | Proposed operation | Rule |
 |---|---|---|
-| Tenant | `GET /api/public/tenants/{slug}` | Validate canonical slug; return public-safe business context only |
+| Tenant | `GET /api/public/tenants/{slug}` | Implemented: validate lowercase slug/reserved routes; return active tenant slug and name only |
 | Activation | `POST /api/tenant/{slug}/invitations` | Admin only, own tenant; issue secure invitation |
 | Activation | `POST /api/activation/complete` | Validate single-use token; user establishes password |
 | Auth | `POST /api/auth/login` | Identity choice pending D-005; tenant context required for tenant users |

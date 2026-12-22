@@ -1,6 +1,6 @@
 # Database Specification
 
-This is a logical specification. Exact types, indexes and migration design are implementation work and must follow approved product decisions.
+This is a logical specification. The initial Tenant entity and unique slug migration are implemented; remaining entities and constraints are planned work.
 
 ## Entities
 
