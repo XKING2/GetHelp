@@ -186,6 +186,16 @@ def login(payload: LoginRequest, response: Response, request: Request, db: Sessi
     return LoginResponse(expires_at=expiry.isoformat())
 
 
+@app.get("/api/auth/me", tags=["accounts"])
+def who_am_i(actor: User = Depends(current_user), db: Session = Depends(get_db)) -> dict[str, object]:
+    tenant = db.get(Tenant, actor.tenant_id) if actor.tenant_id is not None else None
+    return {
+        "email": actor.email,
+        "role": actor.role,
+        "tenant_slug": tenant.slug if tenant is not None else None,
+    }
+
+
 @app.post("/api/auth/logout", tags=["accounts"])
 def logout(
     response: Response,
