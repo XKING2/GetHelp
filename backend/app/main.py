@@ -4,12 +4,13 @@ from datetime import datetime, timedelta, timezone
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .auth import current_user, hash_password, normalize_email, token_digest, verify_password
 from .config import settings
 from .db import check_database, get_db
-from .models import AuthSession, Invitation, Tenant, User
+from .models import AuthSession, Invitation, Service, Tenant, User
 from .schemas import (
     ActivationRequest,
     CreateTenantRequest,
@@ -20,6 +21,7 @@ from .schemas import (
     LoginResponse,
     UserStatusUpdate,
 )
+from .service_schemas import ServiceInput
 from .tenants import get_public_tenant, validate_tenant_slug
 
 app = FastAPI(title="GetHelp API", version="0.1.0")
@@ -27,7 +29,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[origin.strip() for origin in settings.frontend_origins.split(",") if origin.strip()],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )
 
@@ -47,6 +49,86 @@ def health_db() -> dict[str, str]:
 def public_tenant(slug: str, db: Session = Depends(get_db)) -> dict[str, str]:
     tenant = get_public_tenant(db, slug)
     return {"slug": tenant.slug, "name": tenant.name}
+
+
+def _service_json(service: Service) -> dict[str, object]:
+    return {
+        "id": service.id,
+        "name": service.name,
+        "description": service.description,
+        "estimated_duration_minutes": service.estimated_duration_minutes,
+        "price": service.price,
+        "currency": service.currency,
+        "is_active": service.is_active,
+    }
+
+
+@app.get("/api/public/tenants/{slug}/services", tags=["services"])
+def public_services(slug: str, db: Session = Depends(get_db)) -> list[dict[str, object]]:
+    tenant = get_public_tenant(db, slug)
+    services = db.scalars(
+        select(Service).where(Service.tenant_id == tenant.id, Service.is_active.is_(True)).order_by(Service.name)
+    ).all()
+    return [_service_json(service) for service in services]
+
+
+@app.get("/api/tenant/{slug}/services", tags=["services"])
+def list_services(
+    slug: str,
+    actor: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> list[dict[str, object]]:
+    tenant = get_public_tenant(db, slug)
+    if actor.role != "ADMIN" or actor.tenant_id != tenant.id:
+        raise HTTPException(status_code=403, detail="Tenant administrator access required")
+    services = db.scalars(select(Service).where(Service.tenant_id == tenant.id).order_by(Service.name)).all()
+    return [_service_json(service) for service in services]
+
+
+@app.post("/api/tenant/{slug}/services", tags=["services"])
+def create_service(
+    slug: str,
+    request: ServiceInput,
+    actor: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    tenant = get_public_tenant(db, slug)
+    if actor.role != "ADMIN" or actor.tenant_id != tenant.id:
+        raise HTTPException(status_code=403, detail="Tenant administrator access required")
+    service = Service(tenant_id=tenant.id, **request.model_dump())
+    db.add(service)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Could not create service; name may already exist")
+    db.refresh(service)
+    return _service_json(service)
+
+
+@app.put("/api/tenant/{slug}/services/{service_id}", tags=["services"])
+def update_service(
+    slug: str,
+    service_id: int,
+    request: ServiceInput,
+    actor: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    tenant = get_public_tenant(db, slug)
+    if actor.role != "ADMIN" or actor.tenant_id != tenant.id:
+        raise HTTPException(status_code=403, detail="Tenant administrator access required")
+    service = db.scalar(select(Service).where(Service.id == service_id, Service.tenant_id == tenant.id))
+    if service is None:
+        raise HTTPException(status_code=404, detail="Service not found")
+    for key, value in request.model_dump().items():
+        setattr(service, key, value)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Could not update service; name may already exist")
+    db.refresh(service)
+    return _service_json(service)
 
 
 def _create_invitation(

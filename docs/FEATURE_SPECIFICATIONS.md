@@ -10,7 +10,7 @@ Public business pages use `/{slug}`. A central reserved-route list prevents coll
 
 ## Services and availability
 
-Admin manages active services with estimated duration, business operating hours, blocked dates, and capacity. Capacity defaults to one per slot and is configurable (proposed default D-008). Rules for recurring schedules, timezone, slot increments, DST, exceptions and changes after bookings are unresolved (D-009).
+Admin manages the tenant's service catalogue with a unique service name per tenant, optional description, fixed non-negative price, explicit three-letter currency code, estimated duration (1–1440 minutes), and active state. Public pages show active services only. Admin can deactivate/reactivate services; cross-tenant reads and writes are denied. Admin also manages business operating hours, blocked dates, and capacity. Capacity defaults to one per slot and is configurable (approved D-008). Rules for recurring schedules, timezone, slot increments, DST, exceptions and changes after bookings remain unresolved (D-009).
 
 ## Booking
 

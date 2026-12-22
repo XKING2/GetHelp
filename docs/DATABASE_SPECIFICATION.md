@@ -8,7 +8,7 @@ This is a logical specification. Tenant, User, Invitation and AuthSession entiti
 - **User:** id, tenant_id, email, optional phone, scrypt password salt/hash, role (`SUPERADMIN`, `ADMIN`, `USER`), active state. Tenant-scoped identities are approved by D-006.
 - **Invitation:** id, tenant_id, user_id, SHA-256 token hash, expiry, used_at. Never store raw activation token.
 - **AuthSession:** id, user_id, opaque token hash, expiry, revoked_at. Raw tokens are delivered only in an HttpOnly cookie and are not stored in the database.
-- **Service:** id, tenant_id, name, estimated_duration, active state, pricing fields (fixed pricing proposed by D-007), timestamps.
+- **Service:** implemented id, tenant_id, name, description, estimated_duration_minutes, fixed price, currency code, active state. Currency is entered explicitly per service because no default currency was approved.
 - **OperatingHours / BlockedDate / Availability:** tenant-scoped schedule configuration and capacity; precise recurrence/slot model awaits D-009.
 - **Booking:** id, tenant_id, user_id, service_id, start/end, status, timestamps. Store enough immutable booking snapshot data if later service edits must not rewrite history; confirm exact fields.
 - **PaymentRecord:** id, tenant_id, booking_id, amount, currency, status (`UNPAID`, `PARTIALLY_PAID`, `PAID`, `CANCELLED`), reference/notes, recorded_by, timestamps. No gateway token fields.

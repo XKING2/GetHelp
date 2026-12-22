@@ -12,7 +12,9 @@ Endpoint names below are resource shapes, not frozen versioned contracts. Every 
 | Auth | `POST /api/auth/login` | Implemented: email/password; tenant slug for tenant users, omitted for Superadmin; sets an HttpOnly cookie |
 | Auth | `GET /api/auth/me` | Implemented: returns current email, role, and tenant slug only |
 | Auth | `POST /api/auth/logout` | Implemented: revoke current session and clear cookie |
-| Services | `GET/POST /api/tenant/{slug}/services` | Public-safe active listing; Admin-only mutations |
+| Services | `GET /api/public/tenants/{slug}/services` | Implemented: active services and fixed price only |
+| Services | `GET/POST /api/tenant/{slug}/services` | Implemented: tenant Admin lists/creates services |
+| Services | `PUT /api/tenant/{slug}/services/{id}` | Implemented: tenant Admin updates service fields or availability state |
 | Availability | `GET /api/tenant/{slug}/availability` | Server-computed availability from schedule and capacity |
 | Booking | `POST /api/tenant/{slug}/bookings` | Atomic validation and reservation; `CONFIRMED` only when available |
 | Booking | `GET /api/tenant/{slug}/bookings` | User sees own; Admin sees tenant bookings |
